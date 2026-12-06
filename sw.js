@@ -1,6 +1,6 @@
-const CACHE = "lung-lice-alert-v9";
+const CACHE = "lung-lice-alert-v6";
 const APP_FILES = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.webmanifest"];
-const ASSETS = ["./assets/logo-crop.png", "./assets/linda-clinic.jpg", "./assets/icon-192.png", "./assets/icon-512.png"];
+const ASSETS = ["./assets/logo.png", "./assets/linda-treatment.png", "./assets/linda-portrait.png", "./assets/icon-192.png", "./assets/icon-512.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
