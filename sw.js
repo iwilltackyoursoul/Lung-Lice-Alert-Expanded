@@ -1,4 +1,4 @@
-const CACHE = "lung-lice-alert-v6";
+const CACHE = "lung-lice-alert-v7";
 const APP_FILES = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.webmanifest"];
 const ASSETS = ["./assets/logo-crop.png", "./assets/linda-clinic.jpg", "./assets/icon-192.png", "./assets/icon-512.png"];
 

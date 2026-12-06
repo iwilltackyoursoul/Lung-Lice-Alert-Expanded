@@ -1,6 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const screens = [...document.querySelectorAll(".screen")];
 const SCAN_DURATION = 15;
+let symptomCount = 0;
 const HISTORY_LIMIT = 10;
 const TAB_FOR_SCREEN = { "home-screen": "tab-home", "linda-screen": "tab-clinic" };
 const STAGES = [
@@ -57,6 +58,7 @@ function showScreen(id) {
     else $(t).removeAttribute("aria-current");
   });
   if (id === "home-screen") renderHome();
+  if (id === "linda-screen") renderAppts();
   $(id).scrollTop = 0;
 }
 
@@ -99,14 +101,9 @@ function renderHome() {
   });
   $("history-title").hidden = list.hidden = history.length === 0;
 
-  const appt = store.get("lla-appointment", null);
-  $("appt-card").hidden = !appt;
-  if (appt) {
-    const detail = $("appt-detail");
-    detail.innerHTML = "<span></span><span></span>";
-    detail.children[0].textContent = `${appt.name ? appt.name + " · " : ""}Preferred time: ${appt.slot}`;
-    detail.children[1].textContent = `Reference ${appt.ref}`;
-  }
+  const next = store.get("lla-appts", []).filter(x => x.ts > Date.now() - 864e5).sort((x, y) => x.ts - y.ts)[0];
+  $("appt-card").hidden = !next;
+  if (next) $("appt-detail").textContent = `${next.service} · ${next.when} · Ref ${next.ref}`;
 }
 
 /* ---------- Camera ---------- */
@@ -163,6 +160,11 @@ function openScanner() {
   startCamera();
 }
 
+function openCheck() {
+  document.querySelectorAll('input[name="sym"]').forEach(c => c.checked = false);
+  showScreen("check-screen");
+}
+
 /* ---------- Scan ---------- */
 function updateStage() {
   const elapsed = SCAN_DURATION - secondsLeft;
@@ -193,7 +195,7 @@ function beginScan() {
 }
 function finishScan() {
   clearInterval(scanTimer); scanTimer = null;
-  const flagged = Math.random() * 100 < probability;
+  const flagged = Math.random() * 100 < Math.min(100, probability + symptomCount * 10);
   const entry = { id: `LLA-${Date.now().toString(36).toUpperCase().slice(-6)}`, ts: Date.now(), flagged };
   const history = [entry, ...store.get("lla-history", [])].slice(0, HISTORY_LIMIT);
   store.set("lla-history", history);
@@ -205,9 +207,13 @@ function finishScan() {
 
 /* ---------- Wiring ---------- */
 document.querySelectorAll("[data-go]").forEach(btn => btn.addEventListener("click", () => showScreen(btn.dataset.go)));
-$("start-scan").addEventListener("click", openScanner);
+$("start-scan").addEventListener("click", openCheck);
+$("check-continue").addEventListener("click", () => {
+  symptomCount = document.querySelectorAll('input[name="sym"]:checked').length;
+  openScanner();
+});
 $("tab-home").addEventListener("click", () => showScreen("home-screen"));
-$("tab-scan").addEventListener("click", openScanner);
+$("tab-scan").addEventListener("click", openCheck);
 $("tab-clinic").addEventListener("click", () => showScreen("linda-screen"));
 $("enable-camera").addEventListener("click", startCamera);
 $("flip-camera").addEventListener("click", async () => {
@@ -219,7 +225,7 @@ $("begin-countdown").addEventListener("click", beginScan);
 $("schedule-home").addEventListener("click", () => showScreen("linda-screen"));
 $("schedule-alert").addEventListener("click", () => showScreen("linda-screen"));
 $("schedule-clear").addEventListener("click", () => showScreen("linda-screen"));
-$("scan-again").addEventListener("click", openScanner);
+$("scan-again").addEventListener("click", openCheck);
 
 /* ---------- Developer settings ---------- */
 $("secret-settings").addEventListener("click", () => {
@@ -236,11 +242,43 @@ $("save-settings").addEventListener("click", () => {
 });
 $("clear-data").addEventListener("click", () => {
   store.remove("lla-history");
-  store.remove("lla-appointment");
+  store.remove("lla-appts");
   $("saved-message").textContent = "Saved data cleared.";
 });
 
-/* ---------- Appointment request ---------- */
+/* ---------- Appointments ---------- */
+const SLOTS = ["9:00 AM", "10:30 AM", "1:00 PM", "3:30 PM"];
+const fmtDay = (d) => new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(d);
+function chip(name, value, label, required) {
+  return `<label class="chip"><input type="radio" name="${name}" value="${value}"${required ? " required" : ""}><span>${label}</span></label>`;
+}
+function buildBooking() {
+  const days = [];
+  for (let i = 1; days.length < 6; i++) {
+    const d = new Date(); d.setDate(d.getDate() + i);
+    if (d.getDay() !== 0 && d.getDay() !== 6) days.push(d);
+  }
+  $("date-chips").innerHTML = days.map((d, i) => chip("date", d.toISOString().slice(0, 10), fmtDay(d), i === 0)).join("");
+  $("time-chips").innerHTML = SLOTS.map((s, i) => chip("slot", s, s, i === 0)).join("");
+}
+function renderAppts() {
+  buildBooking();
+  const appts = store.get("lla-appts", []).sort((x, y) => x.ts - y.ts);
+  const list = $("appt-list");
+  list.innerHTML = "";
+  appts.forEach(a => {
+    const li = document.createElement("li");
+    li.innerHTML = '<span class="h-main"><strong></strong><br><span class="h-date"></span></span><button class="mini" type="button">Cancel</button>';
+    li.querySelector("strong").textContent = a.service;
+    li.querySelector(".h-date").textContent = `${a.when} · ${a.ref}`;
+    li.querySelector(".mini").addEventListener("click", () => {
+      store.set("lla-appts", store.get("lla-appts", []).filter(x => x.ref !== a.ref));
+      renderAppts();
+    });
+    list.appendChild(li);
+  });
+  $("appt-list-title").hidden = list.hidden = appts.length === 0;
+}
 const appointmentModal = $("appointment-modal");
 const closeAppointmentModal = () => {
   appointmentModal.hidden = true;
@@ -248,15 +286,11 @@ const closeAppointmentModal = () => {
 };
 $("appointment-form").addEventListener("submit", event => {
   event.preventDefault();
-  const form = event.currentTarget;
-  const appt = {
-    ref: `APT-${digits(5)}`,
-    name: $("appt-name").value.trim(),
-    slot: $("appt-slot").value,
-    symptoms: [...form.querySelectorAll('input[name="symptom"]:checked')].map(c => c.value),
-    ts: Date.now()
-  };
-  store.set("lla-appointment", appt);
+  const f = new FormData(event.currentTarget);
+  const [y, m, d] = f.get("date").split("-").map(Number);
+  const day = new Date(y, m - 1, d);
+  const appt = { ref: `APT-${digits(5)}`, service: f.get("service") || $("appt-service").value, when: `${fmtDay(day)}, ${f.get("slot")}`, ts: day.getTime() };
+  store.set("lla-appts", [...store.get("lla-appts", []), appt]);
   $("appointment-modal-ref").textContent = appt.ref;
   appointmentModal.hidden = false;
   $("appointment-modal-close").focus();

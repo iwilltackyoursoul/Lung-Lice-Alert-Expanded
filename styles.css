@@ -251,3 +251,10 @@ h1,h2,h3,p{margin:0}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+.lead{font-size:16px;color:var(--muted);margin:4px 2px 16px}
+.steps-title{font-size:16px;font-weight:650;text-align:left;margin:4px 2px 8px}
+.steps{text-align:left;margin:0 0 16px;padding-left:22px;font-size:15px;line-height:1.5}
+.steps li{margin-bottom:4px}
+.mini{border:0;background:var(--blush);color:var(--plum);font-weight:600;font-size:14px;border-radius:999px;padding:8px 14px}
+.chip input[type=radio]{pointer-events:none}

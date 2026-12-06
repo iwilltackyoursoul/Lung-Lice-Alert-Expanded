@@ -126,6 +126,7 @@
           <div><dt>Date</dt><dd class="report-date">—</dd></div>
           <div><dt>Screening</dt><dd>Camera scan, 15 seconds</dd></div>
         </dl>
+        <h3 class="steps-title">Recommended next steps</h3><ul class="steps"><li>Schedule a consultation with the clinic.</li><li>Limit close contact until you have been seen.</li><li>Seek urgent care if breathing becomes difficult.</li></ul>
         <p class="note">Scan results aren’t always correct and are not a medical diagnosis.</p>
         <button class="btn btn-primary" id="schedule-alert">Schedule treatment</button>
         <button class="btn-text" data-go="home-screen">Return to home</button>
@@ -144,6 +145,7 @@
           <div><dt>Date</dt><dd class="report-date">—</dd></div>
           <div><dt>Screening</dt><dd>Camera scan, 15 seconds</dd></div>
         </dl>
+        <h3 class="steps-title">Recommended next steps</h3><ul class="steps"><li>No action is needed right now.</li><li>Scan again if symptoms develop.</li><li>Book a visit if you remain concerned.</li></ul>
         <p class="note">A clear result does not rule out exposure. It’s best to check with a specialist.</p>
         <button class="btn btn-primary" id="scan-again">Scan again</button>
         <button class="btn btn-secondary" id="schedule-clear">Schedule treatment</button>
@@ -151,49 +153,45 @@
       </div>
     </section>
 
-    <!-- CLINIC -->
-    <section class="screen" id="linda-screen" aria-label="Clinic">
+    <!-- SYMPTOM CHECK -->
+    <section class="screen" id="check-screen" aria-label="Symptom check">
       <div class="navbar">
         <button class="nav-back" data-go="home-screen" aria-label="Back to home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-        <h2>Appointed clinic</h2>
+        <h2>Symptom check</h2>
       </div>
       <div class="wrap">
-        <div class="clinic-card">
-          <img class="clinic-photo" src="./assets/linda-clinic.jpg" alt="Linda demonstrating her lung lice removal service">
-          <div class="clinic-body">
-            <span class="pill pill-ok">Location found near you</span>
-            <h2 id="linda-title">Linda Lice Lung</h2>
-            <p class="clinic-role">Owner and operator, Linda’s Lung Lice Removal Services</p>
-            <p>Linda and her team are ready to assist with your treatment inquiry.</p>
-          </div>
-        </div>
+        <p class="lead">Select anything you have noticed in the last 7 days. This helps interpret your scan.</p>
+        <div class="card"><div class="chips">
+          <label class="chip"><input type="checkbox" name="sym"><span>Persistent cough</span></label>
+          <label class="chip"><input type="checkbox" name="sym"><span>Wheezing</span></label>
+          <label class="chip"><input type="checkbox" name="sym"><span>Chest tightness</span></label>
+          <label class="chip"><input type="checkbox" name="sym"><span>Shortness of breath</span></label>
+          <label class="chip"><input type="checkbox" name="sym"><span>Itching in the chest</span></label>
+        </div></div>
+        <button class="btn btn-primary" id="check-continue">Continue to scan</button>
+        <p class="fine">Skip if you have none. This is a screening tool and not a medical diagnosis.</p>
+      </div>
+    </section>
 
-        <form class="card form" id="appointment-form" autocomplete="on">
-          <h3>Request an appointment</h3>
-          <label class="field">
-            <span>Patient name</span>
-            <input type="text" id="appt-name" name="name" autocomplete="name" placeholder="Full name" required>
+    <!-- APPOINTMENTS -->
+    <section class="screen" id="linda-screen" aria-label="Appointments">
+      <div class="navbar">
+        <button class="nav-back" data-go="home-screen" aria-label="Back to home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <h2>Appointments</h2>
+      </div>
+      <div class="wrap">
+        <h3 class="section-title" id="appt-list-title" hidden>Upcoming</h3>
+        <ul class="history" id="appt-list" hidden></ul>
+        <form class="card form" id="appointment-form">
+          <h3>Book a visit</h3>
+          <label class="field"><span>Service</span>
+            <select id="appt-service"><option>Screening consultation</option><option>Treatment session</option><option>Follow-up visit</option></select>
           </label>
-          <label class="field">
-            <span>Preferred time</span>
-            <select id="appt-slot" name="slot">
-              <option>Morning</option>
-              <option>Afternoon</option>
-              <option>Evening</option>
-              <option>Whenever Linda is free</option>
-            </select>
-          </label>
-          <fieldset class="field">
-            <legend>Symptoms (optional)</legend>
-            <div class="chips">
-              <label class="chip"><input type="checkbox" name="symptom" value="Itchy lungs"><span>Itchy lungs</span></label>
-              <label class="chip"><input type="checkbox" name="symptom" value="Tiny footsteps when breathing"><span>Tiny footsteps when breathing</span></label>
-              <label class="chip"><input type="checkbox" name="symptom" value="Wheezing"><span>Wheezing</span></label>
-              <label class="chip"><input type="checkbox" name="symptom" value="Persistent cough"><span>Persistent cough</span></label>
-            </div>
-          </fieldset>
-          <button class="btn btn-primary" id="appointment-request" type="submit">Request appointment</button>
+          <fieldset class="field"><legend>Date</legend><div class="chips" id="date-chips"></div></fieldset>
+          <fieldset class="field"><legend>Time</legend><div class="chips" id="time-chips"></div></fieldset>
+          <button class="btn btn-primary" id="appointment-request" type="submit">Confirm booking</button>
         </form>
+        <div class="card"><h3>Clinic</h3><p class="settings-description" style="margin:0">Linda’s Lung Lice Removal Services<br>Monday to Friday, 8:00 AM to 5:00 PM</p></div>
       </div>
     </section>
 
@@ -233,7 +231,7 @@
     </button>
     <button id="tab-clinic">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>
-      <span>Clinic</span>
+      <span>Visits</span>
     </button>
   </nav>
 
