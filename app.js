@@ -90,7 +90,6 @@ function updateStage() {
   STAGES.forEach((s, i) => { if (elapsed >= s[0]) idx = i; });
   if (idx === stageIndex) return;
   stageIndex = idx;
-  $("stage-label").textContent = STAGES[idx][1];
   $("scan-status-title").textContent = STAGES[idx][1];
   $("scan-status-copy").textContent = STAGES[idx][2];
 }
@@ -101,7 +100,6 @@ function finishScan() {
   const delay = 1000 + Math.floor(Math.random() * 5001);
   $("scan-overlay").classList.remove("scanning");
   $("analyzing").hidden = false;
-  $("stage-label").textContent = "Analyzing";
   $("scan-status-title").textContent = "Analyzing results";
   $("scan-status-copy").textContent = "Please keep the app open.";
   analysisTimer = setTimeout(() => {
