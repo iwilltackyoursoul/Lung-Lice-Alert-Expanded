@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbd0e8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Lung Lice Alert">
+  <meta name="description" content="Lung Lice Alert — Linda's Lung Lice Removal Services.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Lung Lice Alert</title>
+</head>
+<body>
+  <main id="app">
+
+    <!-- HOME -->
+    <section class="screen active" id="home-screen" aria-label="Home">
+      <header class="hero">
+        <div class="logo-wrap">
+          <img class="logo" src="./assets/logo-crop.png" alt="Lung Lice Alert">
+          <button class="secret-hotspot" id="secret-settings" aria-label="Open settings" title=""></button>
+        </div>
+      </header>
+      <div class="wrap">
+        <div class="status-card" id="status-card" data-state="none">
+          <div class="status-icon" id="status-icon" aria-hidden="true"></div>
+          <div class="status-text">
+            <strong id="status-title">No scans yet</strong>
+            <span id="status-sub">Run a 15-second scan to check for possible exposure.</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="start-scan">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/></svg>
+            Start scan
+          </button>
+          <button class="btn btn-secondary" id="schedule-home">Schedule treatment</button>
+        </div>
+
+        <div class="appt-card" id="appt-card" hidden>
+          <div class="appt-top">
+            <strong>Appointment requested</strong>
+            <span class="pill">Awaiting confirmation</span>
+          </div>
+          <p id="appt-detail"></p>
+        </div>
+
+        <div class="member" aria-label="Coverage card">
+          <div class="member-top">
+            <div>
+              <span class="member-kicker">Lung Lice Coverage</span>
+              <strong class="member-title">Covered patient</strong>
+            </div>
+            <svg class="member-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6l-8-3Z"/><path d="M12 8v6M9 11h6"/></svg>
+          </div>
+          <div class="member-id">
+            <span>Member ID</span>
+            <strong id="member-id">LLA-0000-0000</strong>
+          </div>
+          <div class="barcode" aria-hidden="true"></div>
+          <small>Linda’s Lung Lice Removal Services Unlimited</small>
+        </div>
+
+        <h2 class="section-title" id="history-title" hidden>Recent scans</h2>
+        <ul class="history" id="history-list" hidden></ul>
+
+        <p class="legal">Owned and operated by Linda’s Lung Lice Removal Services Unlimited. All rights reserved.<br>Version 2.0</p>
+      </div>
+    </section>
+
+    <!-- SCANNER -->
+    <section class="screen" id="scanner-screen" aria-label="Scanner">
+      <div class="navbar">
+        <button class="nav-back" data-go="home-screen" aria-label="Back to home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <h2>Lung Lice Scanner</h2>
+      </div>
+      <div class="wrap">
+        <div class="camera-frame">
+          <video id="camera" autoplay playsinline muted></video>
+          <div class="camera-placeholder" id="camera-placeholder">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+            <strong>Camera access required</strong>
+            <span>Allow camera access to begin scanning.</span>
+            <button class="small-button" id="enable-camera">Enable camera</button>
+          </div>
+          <div class="scan-overlay" id="scan-overlay" hidden>
+            <div class="oval"></div>
+            <div class="scan-line" id="scan-line"></div>
+            <span class="live-pill"><i></i> Live</span>
+            <span class="scan-corner top-left"></span><span class="scan-corner top-right"></span>
+            <span class="scan-corner bottom-left"></span><span class="scan-corner bottom-right"></span>
+            <span class="camera-label" id="stage-label">Ready</span>
+          </div>
+          <button class="flip-button" id="flip-camera" aria-label="Switch camera" title="Switch front/back camera">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 0-14-5.3L4 9M4 4v5h5M4 12a8 8 0 0 0 14 5.3L20 15M20 20v-5h-5"/></svg>
+          </button>
+        </div>
+
+        <div class="scan-status">
+          <div class="ring" id="ring" role="timer" aria-label="Seconds remaining"><span id="countdown">15</span></div>
+          <div class="scan-copy" aria-live="polite">
+            <strong id="scan-status-title">Ready to scan</strong>
+            <span id="scan-status-copy">Your 15-second scan will begin when the camera is ready.</span>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="begin-countdown" disabled>Begin 15-second scan</button>
+        <p class="fine">Lung Lice Alert uses your camera to help identify possible signs of Lung Lice exposure. Nothing is recorded or uploaded.</p>
+      </div>
+    </section>
+
+    <!-- RESULT: POSSIBLE EXPOSURE -->
+    <section class="screen result-screen" id="alert-screen" aria-labelledby="alert-title">
+      <div class="wrap">
+        <div class="result-icon flag" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/><path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></div>
+        <p class="result-kicker">Scan result</p>
+        <h2 id="alert-title" class="flag-text">Possible exposure detected</h2>
+        <p class="result-message">Your scan has flagged a possible lung lice exposure. Schedule a treatment consultation with Linda’s Lung Lice Removal Services.</p>
+        <dl class="report">
+          <div><dt>Report number</dt><dd class="report-ref">—</dd></div>
+          <div><dt>Date</dt><dd class="report-date">—</dd></div>
+          <div><dt>Screening</dt><dd>Camera scan, 15 seconds</dd></div>
+        </dl>
+        <p class="note">Scan results aren’t always correct and are not a medical diagnosis.</p>
+        <button class="btn btn-primary" id="schedule-alert">Schedule treatment</button>
+        <button class="btn-text" data-go="home-screen">Return to home</button>
+      </div>
+    </section>
+
+    <!-- RESULT: NO EXPOSURE -->
+    <section class="screen result-screen" id="clear-screen" aria-labelledby="clear-title">
+      <div class="wrap">
+        <div class="result-icon ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+        <p class="result-kicker">Scan result</p>
+        <h2 id="clear-title" class="ok-text">No exposure detected</h2>
+        <p class="result-message">This scan did not flag possible exposure.</p>
+        <dl class="report">
+          <div><dt>Report number</dt><dd class="report-ref">—</dd></div>
+          <div><dt>Date</dt><dd class="report-date">—</dd></div>
+          <div><dt>Screening</dt><dd>Camera scan, 15 seconds</dd></div>
+        </dl>
+        <p class="note">A clear result does not rule out exposure. It’s best to check with a specialist.</p>
+        <button class="btn btn-primary" id="scan-again">Scan again</button>
+        <button class="btn btn-secondary" id="schedule-clear">Schedule treatment</button>
+        <button class="btn-text" data-go="home-screen">Return to home</button>
+      </div>
+    </section>
+
+    <!-- CLINIC -->
+    <section class="screen" id="linda-screen" aria-label="Clinic">
+      <div class="navbar">
+        <button class="nav-back" data-go="home-screen" aria-label="Back to home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <h2>Appointed clinic</h2>
+      </div>
+      <div class="wrap">
+        <div class="clinic-card">
+          <img class="clinic-photo" src="./assets/linda-clinic.jpg" alt="Linda demonstrating her lung lice removal service">
+          <div class="clinic-body">
+            <span class="pill pill-ok">Location found near you</span>
+            <h2 id="linda-title">Linda Lice Lung</h2>
+            <p class="clinic-role">Owner and operator, Linda’s Lung Lice Removal Services</p>
+            <p>Linda and her team are ready to assist with your treatment inquiry.</p>
+          </div>
+        </div>
+
+        <form class="card form" id="appointment-form" autocomplete="on">
+          <h3>Request an appointment</h3>
+          <label class="field">
+            <span>Patient name</span>
+            <input type="text" id="appt-name" name="name" autocomplete="name" placeholder="Full name" required>
+          </label>
+          <label class="field">
+            <span>Preferred time</span>
+            <select id="appt-slot" name="slot">
+              <option>Morning</option>
+              <option>Afternoon</option>
+              <option>Evening</option>
+              <option>Whenever Linda is free</option>
+            </select>
+          </label>
+          <fieldset class="field">
+            <legend>Symptoms (optional)</legend>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" name="symptom" value="Itchy lungs"><span>Itchy lungs</span></label>
+              <label class="chip"><input type="checkbox" name="symptom" value="Tiny footsteps when breathing"><span>Tiny footsteps when breathing</span></label>
+              <label class="chip"><input type="checkbox" name="symptom" value="Wheezing"><span>Wheezing</span></label>
+              <label class="chip"><input type="checkbox" name="symptom" value="Persistent cough"><span>Persistent cough</span></label>
+            </div>
+          </fieldset>
+          <button class="btn btn-primary" id="appointment-request" type="submit">Request appointment</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- DEVELOPER SETTINGS -->
+    <section class="screen" id="settings-screen" aria-label="Developer settings">
+      <div class="navbar">
+        <button class="nav-back" data-go="home-screen" aria-label="Back to home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <h2 id="settings-title">Developer settings</h2>
+      </div>
+      <div class="wrap">
+        <div class="card">
+          <h3>Positive flag probability</h3>
+          <div class="probability-value"><span id="probability-value">50</span><span>%</span></div>
+          <input type="range" id="probability-slider" min="0" max="100" step="5" value="50" aria-label="Positive flag probability">
+          <div class="range-labels"><span>0% · Never</span><span>100% · Always</span></div>
+          <p class="settings-description">Controls the chance that a completed scan shows the positive alert screen. Default: 50%.</p>
+          <button class="btn btn-primary" id="save-settings">Save settings</button>
+          <p class="saved-message" id="saved-message" aria-live="polite"></p>
+        </div>
+        <div class="card">
+          <h3>Saved data</h3>
+          <p class="settings-description">Clears scan history and any appointment request stored on this device. Your probability setting is kept.</p>
+          <button class="btn btn-secondary" id="clear-data">Clear saved data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar" aria-label="Main">
+    <button id="tab-home" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7.5 9 7.5M5.5 9.5V20h13V9.5"/></svg>
+      <span>Home</span>
+    </button>
+    <button id="tab-scan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/></svg>
+      <span>Scan</span>
+    </button>
+    <button id="tab-clinic">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>
+      <span>Clinic</span>
+    </button>
+  </nav>
+
+  <div class="appointment-modal" id="appointment-modal" role="dialog" aria-modal="true" aria-labelledby="appointment-modal-title" aria-describedby="appointment-modal-message" hidden>
+    <div class="appointment-modal-card">
+      <div class="appointment-modal-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+      <h3 id="appointment-modal-title">Request submitted</h3>
+      <p id="appointment-modal-message">Your request was sent. Linda’s team will reach out shortly.</p>
+      <p class="appointment-modal-ref">Reference <strong id="appointment-modal-ref">APT-00000</strong></p>
+      <p class="appointment-modal-note">You’ll receive a notification once it’s accepted.</p>
+      <button class="btn btn-primary" id="appointment-modal-close" type="button">Done</button>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
