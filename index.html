@@ -203,6 +203,38 @@
               </div>
     </section>
 
+    <!-- MESSAGES -->
+    <section class="screen" id="messages-screen" aria-label="Messages">
+      <div class="navbar"><h2 class="nav-title">Messages</h2></div>
+      <div class="wrap">
+        <ul class="history msgs" id="msg-list"></ul>
+        <p class="fine" id="msg-empty" hidden>No messages yet.</p>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="screen" id="profile-screen" aria-label="Profile">
+      <div class="navbar"><h2 class="nav-title">Profile</h2></div>
+      <div class="wrap">
+        <div class="card">
+          <h3>Patient details</h3>
+          <label class="field"><span>Full name</span><input type="text" id="p-name" autocomplete="name" placeholder="Full name"></label>
+          <dl class="report"><div><dt>Member ID</dt><dd id="p-id">—</dd></div><div><dt>Coverage</dt><dd>Lung Lice Coverage</dd></div></dl>
+          <button class="btn btn-primary" id="p-save">Save details</button>
+          <p class="saved-message" id="p-saved" aria-live="polite"></p>
+        </div>
+        <div class="card">
+          <h3>Notifications</h3>
+          <label class="toggle"><span>Appointment messages</span><input type="checkbox" id="p-notify" checked></label>
+        </div>
+        <div class="card">
+          <h3>Privacy</h3>
+          <p class="settings-description">Camera images stay on this device and are never recorded or uploaded. Scan history, messages and appointments are stored on this phone only.</p>
+          <button class="btn btn-secondary" id="p-delete">Delete my data</button>
+        </div>
+      </div>
+    </section>
+
     <!-- DEVELOPER SETTINGS -->
     <section class="screen" id="settings-screen" aria-label="Developer settings">
       <div class="navbar">
@@ -240,6 +272,14 @@
     <button id="tab-clinic">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>
       <span>Visits</span>
+    </button>
+    <button id="tab-msgs">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 8 8 6 8-6"/></svg>
+      <span>Messages</span><b class="badge" id="msg-badge" hidden>0</b>
+    </button>
+    <button id="tab-profile">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+      <span>Profile</span>
     </button>
   </nav>
 

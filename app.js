@@ -3,7 +3,7 @@ const screens = [...document.querySelectorAll(".screen")];
 const SCAN_DURATION = 15;
 let symptomCount = 0;
 const HISTORY_LIMIT = 10;
-const TAB_FOR_SCREEN = { "home-screen": "tab-home", "linda-screen": "tab-clinic" };
+const TAB_FOR_SCREEN = { "home-screen": "tab-home", "linda-screen": "tab-clinic", "messages-screen": "tab-msgs", "profile-screen": "tab-profile" };
 const STAGES = [
   [0, "Calibrating scanner", "Keep your face in the oval."],
   [4, "Reading breathing patterns", "Breathe normally."],
@@ -53,12 +53,15 @@ function showScreen(id) {
   screens.forEach(s => s.classList.toggle("active", s.id === id));
   const activeTab = TAB_FOR_SCREEN[id];
   $("tabbar").hidden = !activeTab;
-  ["tab-home", "tab-clinic"].forEach(t => {
+  Object.values(TAB_FOR_SCREEN).forEach(t => {
     if (t === activeTab) $(t).setAttribute("aria-current", "page");
     else $(t).removeAttribute("aria-current");
   });
   if (id === "home-screen") renderHome();
   if (id === "linda-screen") renderAppts();
+  if (id === "messages-screen") renderMsgs();
+  if (id === "profile-screen") renderProfile();
+  updateBadge();
   $(id).scrollTop = 0;
 }
 
@@ -202,6 +205,9 @@ function finishScan() {
   const target = flagged ? "alert-screen" : "clear-screen";
   $(target).querySelector(".report-ref").textContent = entry.id;
   $(target).querySelector(".report-date").textContent = formatDate(entry.ts);
+  addMsg(flagged ? "Exposure advisory" : "Scan result: no exposure", flagged
+    ? `Report ${entry.id} flagged a possible lung lice exposure. Book a consultation, limit close contact until you are seen, and seek urgent care if breathing becomes difficult. This is not a medical diagnosis.`
+    : `Report ${entry.id} did not flag possible exposure. A clear result does not rule out exposure, so scan again if symptoms develop.`, "scan");
   showScreen(target);
 }
 
@@ -215,6 +221,8 @@ $("check-continue").addEventListener("click", () => {
 $("tab-home").addEventListener("click", () => showScreen("home-screen"));
 $("tab-scan").addEventListener("click", openCheck);
 $("tab-clinic").addEventListener("click", () => showScreen("linda-screen"));
+$("tab-msgs").addEventListener("click", () => showScreen("messages-screen"));
+$("tab-profile").addEventListener("click", () => showScreen("profile-screen"));
 $("enable-camera").addEventListener("click", startCamera);
 $("flip-camera").addEventListener("click", async () => {
   if (!stream) return;
@@ -243,7 +251,64 @@ $("save-settings").addEventListener("click", () => {
 $("clear-data").addEventListener("click", () => {
   store.remove("lla-history");
   store.remove("lla-appts");
+  store.remove("lla-msgs");
   $("saved-message").textContent = "Saved data cleared.";
+});
+
+/* ---------- Messages ---------- */
+function addMsg(title, body, kind) {
+  if (kind === "appt" && store.get("lla-notify", true) === false) return;
+  store.set("lla-msgs", [{ id: Date.now() + digits(3), ts: Date.now(), title, body, read: false }, ...store.get("lla-msgs", [])].slice(0, 30));
+  updateBadge();
+}
+function updateBadge() {
+  const n = store.get("lla-msgs", []).filter(m => !m.read).length;
+  $("msg-badge").hidden = n === 0;
+  $("msg-badge").textContent = n;
+}
+function renderMsgs() {
+  const msgs = store.get("lla-msgs", []);
+  const list = $("msg-list");
+  list.innerHTML = "";
+  msgs.forEach(m => {
+    const li = document.createElement("li");
+    li.innerHTML = '<details><summary><i class="udot"></i><strong></strong><small></small></summary><p></p></details>';
+    li.querySelector("strong").textContent = m.title;
+    li.querySelector("small").textContent = formatDate(m.ts);
+    li.querySelector("p").textContent = m.body;
+    li.querySelector(".udot").hidden = m.read;
+    li.querySelector("details").addEventListener("toggle", e => {
+      if (!e.target.open || m.read) return;
+      m.read = true;
+      li.querySelector(".udot").hidden = true;
+      store.set("lla-msgs", store.get("lla-msgs", []).map(x => x.id === m.id ? m : x));
+      updateBadge();
+    });
+    list.appendChild(li);
+  });
+  $("msg-empty").hidden = msgs.length > 0;
+}
+
+/* ---------- Profile ---------- */
+let confirmDelete = false;
+function renderProfile() {
+  $("p-name").value = store.get("lla-name", "");
+  $("p-id").textContent = memberId();
+  $("p-notify").checked = store.get("lla-notify", true);
+  $("p-saved").textContent = "";
+}
+$("p-save").addEventListener("click", () => {
+  store.set("lla-name", $("p-name").value.trim());
+  store.set("lla-notify", $("p-notify").checked);
+  $("p-saved").textContent = "Details saved.";
+});
+$("p-notify").addEventListener("change", e => store.set("lla-notify", e.target.checked));
+$("p-delete").addEventListener("click", () => {
+  if (!confirmDelete) { confirmDelete = true; $("p-delete").textContent = "Tap again to confirm"; return; }
+  ["lla-history", "lla-appts", "lla-msgs", "lla-name", "lla-notify", "lla-member", "lla-welcomed"].forEach(store.remove);
+  confirmDelete = false;
+  $("p-delete").textContent = "Delete my data";
+  showScreen("home-screen");
 });
 
 /* ---------- Appointments ---------- */
@@ -273,6 +338,7 @@ function renderAppts() {
     li.querySelector(".h-date").textContent = `${a.when} · ${a.ref}`;
     li.querySelector(".mini").addEventListener("click", () => {
       store.set("lla-appts", store.get("lla-appts", []).filter(x => x.ref !== a.ref));
+      addMsg("Appointment cancelled", `Your ${a.service} on ${a.when} (${a.ref}) was cancelled.`, "appt");
       renderAppts();
     });
     list.appendChild(li);
@@ -291,6 +357,7 @@ $("appointment-form").addEventListener("submit", event => {
   const day = new Date(y, m - 1, d);
   const appt = { ref: `APT-${digits(5)}`, service: f.get("service") || $("appt-service").value, when: `${fmtDay(day)}, ${f.get("slot")}`, ts: day.getTime() };
   store.set("lla-appts", [...store.get("lla-appts", []), appt]);
+  addMsg("Appointment requested", `${appt.service} on ${appt.when}. Reference ${appt.ref}. The clinic will confirm your visit shortly.`, "appt");
   $("appointment-modal-ref").textContent = appt.ref;
   appointmentModal.hidden = false;
   $("appointment-modal-close").focus();
@@ -304,6 +371,10 @@ document.addEventListener("keydown", event => {
 });
 
 /* ---------- Boot ---------- */
+if (!store.get("lla-welcomed", false)) {
+  store.set("lla-welcomed", true);
+  addMsg("Welcome to Lung Lice Alert", "Run a 15-second screening any time, review your results here, and book a visit with the clinic if you need one.", "scan");
+}
 renderHome();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
