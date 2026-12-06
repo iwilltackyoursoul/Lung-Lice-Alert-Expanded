@@ -172,3 +172,67 @@ body {
 .appt-list .grow{flex:1;font-size:14px;line-height:1.35}.appt-list small{display:block;color:#8a4c7e}
 .appt-list button{border:0;background:#f5d8f2;color:#8e187f;font-weight:bold;border-radius:999px;padding:8px 12px;font-size:13px}
 .appointment-modal-note strong{letter-spacing:.04em}
+
+/* v1.6: UI polish (same pink design language, buttons untouched) */
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  background:radial-gradient(70% 38% at 88% 0%,#ffffffd0,transparent 72%),radial-gradient(60% 30% at 0% 100%,#ffffff55,transparent 70%),linear-gradient(180deg,#fffafd 0%,#ffe8f5 28%,#f6a9d6 100%);
+  -webkit-tap-highlight-color:transparent;
+}
+button{touch-action:manipulation}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #8e187f;outline-offset:2px}
+.big-button:disabled,#begin-countdown:disabled{filter:saturate(.6);opacity:.55}
+
+/* Home: center the group, readable footer text */
+#home-screen.active{justify-content:center}
+.home-actions{gap:14px}
+.disclaimer,.small-disclaimer{color:#7a2f6c;text-shadow:none}
+.disclaimer{margin-top:22px}
+.version{color:#8d3f7e;opacity:.75;margin-top:10px;padding-top:0;text-shadow:none}
+.text-button{color:#8e187f;text-shadow:none;font-weight:bold}
+
+/* Headers */
+.screen-header{margin:2px 0 16px;padding-bottom:12px;border-bottom:1px solid #ffffffa0}
+.screen-header h2{font-size:22px;letter-spacing:-.01em}
+.screen-header p{font-size:11px;font-weight:bold}
+.back-button{width:44px;height:44px;border-radius:14px;background:#ffffff99;box-shadow:0 3px 8px -4px #8e187f66}
+
+/* Cards share one look */
+.linda-card,.settings-card,.report,.steps-box,.result-note,.scan-status{
+  background:#ffffff94;border:1px solid #fff;border-radius:18px;box-shadow:0 8px 20px -12px #8e187f77;
+}
+.linda-card,.settings-card{padding:18px}
+.linda-card h2{font-size:30px;letter-spacing:-.02em}
+.linda-treatment{border-radius:14px;margin:6px 0 2px;box-shadow:0 6px 16px -8px #5e275099}
+.appt-list li{border-radius:14px;box-shadow:0 4px 12px -8px #8e187f77}
+.eyebrow{letter-spacing:1.6px}
+.linda-card .eyebrow{margin-top:16px}
+.linda-card>.eyebrow:first-child{margin-top:0}
+
+/* Scanner */
+.camera-frame{border-radius:20px;border-width:3px;box-shadow:0 10px 26px -12px #4c1d3caa}
+.scan-status{padding:10px 14px;margin:14px 0 10px}
+.countdown{border-width:3px;box-shadow:0 3px 8px -4px #8e187f88}
+.progress-track{height:10px;box-shadow:inset 0 1px 3px #8e187f33}
+.progress-fill{background:linear-gradient(90deg,#e22ee1,#bd20cf)}
+
+/* Results */
+.result-icon{box-shadow:0 0 0 10px #ffffff66,0 10px 22px -8px #8b1a3b99}
+.result-screen h2{letter-spacing:-.02em}
+.result-message{line-height:1.5}
+.report div{padding:11px 16px}
+.steps-box,.result-note{padding:13px 16px}
+
+/* Booking */
+.booking{gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid #ffffffb0}
+.booking select{border-radius:14px;box-shadow:0 3px 8px -6px #8e187f88}
+.chip span{padding:10px 14px;box-shadow:0 2px 6px -4px #8e187f88;transition:background-color .12s,transform .12s}
+.chip input:checked+span{box-shadow:0 4px 10px -4px #a728a7}
+.chip:active span{transform:scale(.97)}
+#appt-upcoming{padding-bottom:4px}
+
+/* Settings and dialog */
+.settings-card{margin-top:12px}
+.probability-value{margin:4px}
+.appointment-modal-card{border-radius:24px}
+.appointment-modal-card h3{letter-spacing:-.01em}
